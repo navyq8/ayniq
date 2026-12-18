@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; connect-src 'none'">
+<title>AynIQ • Person detection replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07111e;color:#eef3f6;font:17px/1.55 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:40px 24px}
+header{display:flex;justify-content:space-between;gap:10px;color:#67e1bf;text-transform:uppercase;font-size:13px;font-weight:650;letter-spacing:.12em}
+h1{font-size:clamp(31px,4vw,48px);letter-spacing:-.045em;line-height:1.1;margin:19px 0 15px}
+p{max-width:78ch;color:#bdcde1;margin:0 0 20px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-bottom:20px}
+select,button{color:inherit;background:#142339;border:1px solid #42546b;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button:hover,select:hover{background:#1a3450}
+:focus-visible{outline:3px solid #f9ca66;outline-offset:3px}
+label{flex:1;min-width:215px;display:grid;grid-template-columns:1fr auto;line-height:1.25;font-size:15px}
+output{font-variant-numeric:tabular-nums}
+input{grid-column:1/-1;accent-color:#67e1bf;width:100%;margin:8px 0 0}
+dl{display:grid;grid-template-columns:repeat(5,1fr);margin:20px 0 22px;gap:12px}
+dt{font-size:15px;color:#a9bbd2}dd{margin:0;font-size:clamp(21px,3vw,31px);font-weight:650;font-variant-numeric:tabular-nums}
+svg{width:100%;height:auto;display:block}
+#status{font-size:15px;color:#f9ca66;margin-bottom:10px}
+footer{padding-top:18px;border-top:1px solid #263951;font-size:15px}
+@media(max-width:650px){main{padding:25px 14px}dl{grid-template-columns:repeat(3,1fr)}header{font-size:11px}label{order:3;flex-basis:100%}select,button{font-size:15px;padding:10px}.controls{gap:13px}#chart{overflow:auto}svg{min-width:590px}}
+</style>
+<main>
+<header><span>AynIQ / V3</span><span>Offline experiment</span></header>
+<h1>Which detections survive the cutoff?</h1>
+<p>Move the threshold to see how many labeled people the model finds and how many extra boxes it produces. The baseline stays fixed at SSD with a score cutoff of 0.30.</p>
+<div class="controls">
+<select id="method" aria-label="Scoring method">
+<option value="v3">Learned verifier</option><option value="adjusted">Tuned SSD</option><option value="stock">Stock SSD</option>
+</select>
+<label for="cut">Score threshold <output for="cut" id="value"></output>
+<input type="range" id="cut" min="0" max="1" step="any" value="0.27"></label>
+<button id="reset" type="button">Reset cutoff</button>
+</div>
+<p id="status"></p>
+<div id="chart" tabindex="0" aria-label="Comparison with the baseline. On small screens scroll horizontally."></div>
+<dl aria-live="polite">
+<div><dt>Found</dt><dd id="tp"></dd></div>
+<div><dt>Missed</dt><dd id="fn"></dd></div>
+<div><dt>Precision</dt><dd id="precision"></dd></div>
+<div><dt>Recall</dt><dd id="recall"></dd></div>
+<div><dt>F1</dt><dd id="f1"></dd></div>
+</dl>
+<footer>
+<p>The original detector supplied 190 proposals. Lowering the cutoff can recover existing proposals only. The circles are grouped by outcome, so their positions change as you adjust the cutoff.</p>
+<p>This page replays numeric summaries of the original experiment on a subset of COCO. It cannot access a camera. Box scores alone cannot establish whether a system reliably detects events in a video.</p>
+</footer>
+</main>
+<script src="results/snapshot.js"></script>
+<script src="app/benchmark.js"></script>
+<script src="app/chart.js"></script>
+<script src="app/replay.js"></script>
+</html>
